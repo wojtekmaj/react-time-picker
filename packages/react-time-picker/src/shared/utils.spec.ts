@@ -1,6 +1,39 @@
 import { describe, expect, it } from 'vitest';
 
-import { safeMax, safeMin } from './utils.js';
+import { escapeRegExp, getAmPmLabels, safeMax, safeMin } from './utils.js';
+
+describe('getAmPmLabels', () => {
+  it.each([
+    ['en-US', ['AM', 'PM']],
+    ['ar-AE', ['ص', 'م']],
+    ['ko-KR', ['오전', '오후']],
+    // Hours are formatted with non-Latin digits ("९ pm", "下午九時")
+    ['hi-IN-u-nu-deva', ['am', 'pm']],
+    ['zh-TW-u-nu-hanidec', ['上午', '下午']],
+  ])('returns day period labels for %s', (locale, expected) => {
+    expect(getAmPmLabels(locale)).toEqual(expected);
+  });
+
+  it('returns AM and PM for a locale using 24-hour time', () => {
+    expect(getAmPmLabels('de-DE')).toEqual(['AM', 'PM']);
+  });
+});
+
+describe('escapeRegExp', () => {
+  it('escapes characters with a special meaning in regular expressions', () => {
+    expect(escapeRegExp('غ.و.')).toBe('غ\\.و\\.');
+    expect(escapeRegExp('a+b*c?(d)[e]{f}^g$h|i\\j')).toBe(
+      'a\\+b\\*c\\?\\(d\\)\\[e\\]\\{f\\}\\^g\\$h\\|i\\\\j',
+    );
+  });
+
+  it('returns a pattern that matches the original string literally', () => {
+    const label = 'غ.و.';
+
+    expect(new RegExp(escapeRegExp(label)).test(label)).toBe(true);
+    expect(new RegExp(escapeRegExp(label)).test('غxوx')).toBe(false);
+  });
+});
 
 describe('safeMin', () => {
   it('returns Infinity given no values', () => {
