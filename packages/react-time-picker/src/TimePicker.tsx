@@ -613,11 +613,7 @@ export default function TimePicker(props: TimePickerProps): React.ReactElement {
     );
   }
 
-  const eventProps = useMemo(
-    () => makeEventProps(otherProps),
-    // biome-ignore lint/correctness/useExhaustiveDependencies: FIXME
-    [otherProps],
-  );
+  const eventProps = useMemo(() => makeEventProps(otherProps), [otherProps]);
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: False positive caused by non interactive wrapper listening for bubbling events
