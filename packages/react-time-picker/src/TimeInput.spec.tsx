@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -521,7 +521,9 @@ describe('TimeInput', () => {
     }
   }
 
-  function triggerChange(element: HTMLInputElement, value: string) {
+  function triggerChange(element: HTMLInputElement | null, value: string) {
+    assert(element);
+
     setNativeValue(element, value);
     element.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
   }
@@ -534,7 +536,7 @@ describe('TimeInput', () => {
       <TimeInput {...defaultProps} maxDetail="second" onChange={onChange} value={date} />,
     );
 
-    const nativeInput = container.querySelector('input[type="time"]') as HTMLInputElement;
+    const nativeInput = container.querySelector<HTMLInputElement>('input[type="time"]');
 
     triggerChange(nativeInput, '20:17:03');
 
@@ -550,7 +552,7 @@ describe('TimeInput', () => {
       <TimeInput {...defaultProps} maxDetail="second" onChange={onChange} value={date} />,
     );
 
-    const nativeInput = container.querySelector('input[type="time"]') as HTMLInputElement;
+    const nativeInput = container.querySelector<HTMLInputElement>('input[type="time"]');
 
     triggerChange(nativeInput, '');
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { act } from 'react';
@@ -57,8 +57,9 @@ describe('TimePicker', () => {
       </form>,
     );
 
-    const form = container.querySelector('form') as HTMLFormElement;
+    const form = container.querySelector('form');
     const customInputs = container.querySelectorAll('[data-input="true"]');
+    assert(form);
 
     expect(customInputs).toHaveLength(4);
 
