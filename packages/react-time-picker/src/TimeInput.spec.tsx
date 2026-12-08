@@ -419,6 +419,61 @@ describe('TimeInput', () => {
     expect(minuteInput).toHaveFocus();
   });
 
+  it('allows typing leading zero followed by digit in 12-hour format without converting 0 to 12', async () => {
+    const onChange = vi.fn();
+
+    await render(<TimeInput {...defaultProps} locale="en-US" onChange={onChange} />);
+
+    const hourInput = page.getByRole('spinbutton', { name: 'hour' });
+    const minuteInput = page.getByRole('spinbutton', { name: 'minute' });
+
+    await userEvent.type(hourInput, '0');
+
+    expect(hourInput).toHaveValue(0);
+    expect(hourInput).toHaveFocus();
+    expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.type(hourInput, '1');
+
+    expect(hourInput).toHaveValue(1);
+    expect(minuteInput).toHaveFocus();
+
+    await userEvent.type(minuteInput, '05');
+
+    const amPmSelect = page.getByRole('combobox');
+    await userEvent.selectOptions(amPmSelect, 'pm');
+
+    expect(onChange).toHaveBeenCalledWith('13:05', false);
+  });
+
+  it('allows replacing hour with 08 in 12-hour format when time is already set', async () => {
+    const onChange = vi.fn();
+
+    await render(
+      <TimeInput {...defaultProps} locale="en-US" onChange={onChange} value="10:15:00" />,
+    );
+
+    const hourInput = page.getByRole('spinbutton', { name: 'hour' });
+
+    await userEvent.fill(hourInput, '');
+    await userEvent.type(hourInput, '0');
+
+    expect(hourInput).toHaveValue(0);
+    expect(hourInput).toHaveFocus();
+
+    await userEvent.type(hourInput, '8');
+
+    expect(onChange).toHaveBeenLastCalledWith('08:15', false);
+  });
+
+  it('keeps displaying 12 for midnight 00:xx values in 12-hour format', async () => {
+    await render(<TimeInput {...defaultProps} locale="en-US" value="00:15:00" />);
+
+    const hourInput = page.getByRole('spinbutton', { name: 'hour' });
+
+    expect(hourInput).toHaveValue(12);
+  });
+
   function triggerKeyDown(element: HTMLElement, { key }: { key: string }) {
     element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
   }
