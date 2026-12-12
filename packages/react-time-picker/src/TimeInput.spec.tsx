@@ -182,6 +182,25 @@ describe('TimeInput', () => {
     expect(customInputs.nth(2)).toHaveAttribute('name', 'second');
   });
 
+  describe('renders am/pm select for 12-hour locales with non-Latin digits', () => {
+    it.each([
+      ['hi-IN-u-nu-deva', 'pm'],
+      ['zh-TW-u-nu-hanidec', '下午'],
+    ])('renders am/pm select for %s', async (locale, pmLabel) => {
+      await render(<TimeInput {...defaultProps} locale={locale} value="09:13" />);
+
+      const amPmSelect = page.getByRole('combobox', { name: 'amPm' });
+      const dividers = page
+        .getByTestId('divider')
+        .elements()
+        .map((divider) => divider.textContent);
+
+      expect(amPmSelect).toBeInTheDocument();
+      expect(amPmSelect).toHaveValue('am');
+      expect(dividers.join('')).not.toContain(pmLabel);
+    });
+  });
+
   it.todo('renders hour input without leading zero by default');
 
   it.todo('renders minute input with leading zero by default');

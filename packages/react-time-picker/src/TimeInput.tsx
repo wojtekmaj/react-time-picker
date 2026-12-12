@@ -19,7 +19,7 @@ import SecondInput from './TimeInput/SecondInput.js';
 
 import { getFormatter, getNumberFormatter } from './shared/dateFormatter.js';
 import { convert12to24, convert24to12 } from './shared/dates.js';
-import { getAmPmLabels } from './shared/utils.js';
+import { escapeRegExp, getAmPmLabels } from './shared/utils.js';
 
 import type { AmPmType, Detail, LooseValuePiece, Value } from './shared/types.js';
 
@@ -248,7 +248,7 @@ export default function TimeInput({
         .replace(formatNumber(locale, hour24), 'H')
         .replace(formatNumber(locale, minute), 'mm')
         .replace(formatNumber(locale, second), 'ss')
-        .replace(new RegExp(getAmPmLabels(locale).join('|')), 'a');
+        .replace(new RegExp(getAmPmLabels(locale).map(escapeRegExp).join('|')), 'a');
     })();
 
   const divider = (() => {

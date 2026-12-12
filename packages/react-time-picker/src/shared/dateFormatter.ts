@@ -2,25 +2,44 @@ import getUserLocale from 'get-user-locale';
 
 const formatterCache = new Map();
 
+function getDateTimeFormat(
+  locale: string | undefined,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  const localeWithDefault = locale || getUserLocale();
+
+  if (!formatterCache.has(localeWithDefault)) {
+    formatterCache.set(localeWithDefault, new Map());
+  }
+
+  const formatterCacheLocale = formatterCache.get(localeWithDefault);
+
+  if (!formatterCacheLocale.has(options)) {
+    formatterCacheLocale.set(
+      options,
+      new Intl.DateTimeFormat(localeWithDefault || undefined, options),
+    );
+  }
+
+  return formatterCacheLocale.get(options);
+}
+
 export function getFormatter(
   options: Intl.DateTimeFormatOptions,
 ): (locale: string | undefined, date: Date) => string {
   return function formatter(locale: string | undefined, date: Date): string {
-    const localeWithDefault = locale || getUserLocale();
+    return getDateTimeFormat(locale, options).format(date);
+  };
+}
 
-    if (!formatterCache.has(localeWithDefault)) {
-      formatterCache.set(localeWithDefault, new Map());
-    }
-
-    const formatterCacheLocale = formatterCache.get(localeWithDefault);
-
-    if (!formatterCacheLocale.has(options)) {
-      const formatter = new Intl.DateTimeFormat(localeWithDefault || undefined, options);
-
-      formatterCacheLocale.set(options, formatter.format.bind(formatter));
-    }
-
-    return formatterCacheLocale.get(options)(date);
+export function getPartsFormatter(
+  options: Intl.DateTimeFormatOptions,
+): (locale: string | undefined, date: Date) => Intl.DateTimeFormatPart[] {
+  return function partsFormatter(
+    locale: string | undefined,
+    date: Date,
+  ): Intl.DateTimeFormatPart[] {
+    return getDateTimeFormat(locale, options).formatToParts(date);
   };
 }
 
