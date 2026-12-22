@@ -149,6 +149,7 @@ export default function TimeInput({
 }: TimeInputProps): React.ReactElement {
   const [amPm, setAmPm] = useState<AmPmType | null>(null);
   const [hour, setHour] = useState<string | null>(null);
+  const [rawHour12, setRawHour12] = useState<string | null>(null);
   const [minute, setMinute] = useState<string | null>(null);
   const [second, setSecond] = useState<string | null>(null);
   const [value, setValue] = useState<string | Date | null>(null);
@@ -167,6 +168,10 @@ export default function TimeInput({
 
   useEffect(() => {
     const nextValue = valueProps;
+
+    if (valueProps !== previousValueProps.current) {
+      setRawHour12(null);
+    }
 
     if (nextValue) {
       setAmPm(convert24to12(getHours(nextValue))[1]);
@@ -403,9 +408,19 @@ export default function TimeInput({
         setAmPm(value as AmPmType);
         break;
       case 'hour12':
-        setHour(value ? convert12to24(value, amPm || 'am').toString() : '');
+        if (value === '0' || value === '00') {
+          setHour('');
+          setRawHour12(value);
+        } else if (value && /^0\d/.test(value)) {
+          setHour(convert12to24(value, amPm || 'am').toString());
+          setRawHour12(value);
+        } else {
+          setHour(value ? convert12to24(value, amPm || 'am').toString() : '');
+          setRawHour12(null);
+        }
         break;
       case 'hour24':
+        setRawHour12(null);
         setHour(value);
         break;
       case 'minute':
@@ -463,6 +478,7 @@ export default function TimeInput({
         autoFocus={index === 0 && autoFocus}
         inputRef={hour12Input}
         placeholder={hourPlaceholder}
+        rawValue={rawHour12}
         showLeadingZeros={showLeadingZeros}
         value={hour}
       />
