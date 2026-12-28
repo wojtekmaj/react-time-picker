@@ -419,7 +419,7 @@ describe('TimeInput', () => {
     expect(minuteInput).toHaveFocus();
   });
 
-  it('allows typing leading zero followed by digit in 12-hour format without converting 0 to 12', async () => {
+  it('accepts a leading zero in 12-hour format', async () => {
     const onChange = vi.fn();
 
     await render(<TimeInput {...defaultProps} locale="en-US" onChange={onChange} />);
@@ -438,15 +438,15 @@ describe('TimeInput', () => {
     expect(hourInput).toHaveValue(1);
     expect(minuteInput).toHaveFocus();
 
-    await userEvent.type(minuteInput, '05');
-
     const amPmSelect = page.getByRole('combobox');
+
+    await userEvent.type(minuteInput, '05');
     await userEvent.selectOptions(amPmSelect, 'pm');
 
     expect(onChange).toHaveBeenCalledWith('13:05', false);
   });
 
-  it('allows replacing hour with 08 in 12-hour format when time is already set', async () => {
+  it('accepts a leading zero when editing an existing time', async () => {
     const onChange = vi.fn();
 
     await render(
@@ -466,7 +466,21 @@ describe('TimeInput', () => {
     expect(onChange).toHaveBeenLastCalledWith('08:15', false);
   });
 
-  it('keeps displaying 12 for midnight 00:xx values in 12-hour format', async () => {
+  it('restores the selected hour when reopening after a partial edit', async () => {
+    const props = { ...defaultProps, locale: 'en-US', value: '10:15' };
+
+    const { rerender } = await render(<TimeInput {...props} isClockOpen />);
+
+    const hourInput = page.getByRole('spinbutton', { name: 'hour' });
+
+    await userEvent.fill(hourInput, '0');
+    await rerender(<TimeInput {...props} isClockOpen={false} />);
+    await rerender(<TimeInput {...props} isClockOpen />);
+
+    expect(hourInput).toHaveValue(10);
+  });
+
+  it('displays midnight as 12 in 12-hour format', async () => {
     await render(<TimeInput {...defaultProps} locale="en-US" value="00:15:00" />);
 
     const hourInput = page.getByRole('spinbutton', { name: 'hour' });

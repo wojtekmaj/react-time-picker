@@ -169,17 +169,15 @@ export default function TimeInput({
   useEffect(() => {
     const nextValue = valueProps;
 
-    if (valueProps !== previousValueProps.current) {
-      setRawHour12(null);
-    }
-
     if (nextValue) {
+      setRawHour12(null);
       setAmPm(convert24to12(getHours(nextValue))[1]);
       setHour(getHours(nextValue).toString());
       setMinute(getMinutes(nextValue).toString());
       setSecond(getSeconds(nextValue).toString());
       setValue(nextValue);
     } else if (valueProps !== previousValueProps.current || valueProps != null) {
+      setRawHour12(null);
       setAmPm(null);
       setHour(null);
       setMinute(null);
@@ -408,16 +406,8 @@ export default function TimeInput({
         setAmPm(value as AmPmType);
         break;
       case 'hour12':
-        if (value === '0' || value === '00') {
-          setHour('');
-          setRawHour12(value);
-        } else if (value && /^0\d/.test(value)) {
-          setHour(convert12to24(value, amPm || 'am').toString());
-          setRawHour12(value);
-        } else {
-          setHour(value ? convert12to24(value, amPm || 'am').toString() : '');
-          setRawHour12(null);
-        }
+        setRawHour12(value.startsWith('0') ? value : null);
+        setHour(Number(value) ? convert12to24(value, amPm || 'am').toString() : '');
         break;
       case 'hour24':
         setRawHour12(null);
