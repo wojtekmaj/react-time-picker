@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { safeMax, safeMin } from './utils.js';
+import { getAmPmLabels, safeMax, safeMin } from './utils.js';
+
+describe('getAmPmLabels', () => {
+  it.each`
+    locale                  | am        | pm
+    ${'en-US'}              | ${'AM'}   | ${'PM'}
+    ${'ar-EG'}              | ${'ص'}    | ${'م'}
+    ${'ko-KR'}              | ${'오전'} | ${'오후'}
+    ${'hi-IN-u-nu-deva'}    | ${'am'}   | ${'pm'}
+    ${'zh-TW-u-nu-hanidec'} | ${'上午'} | ${'下午'}
+  `('returns day period labels for $locale', ({ locale, am, pm }) => {
+    expect(getAmPmLabels(locale)).toEqual([am, pm]);
+  });
+
+  it('returns AM and PM for a locale using 24-hour time', () => {
+    expect(getAmPmLabels('de-DE')).toEqual(['AM', 'PM']);
+  });
+});
 
 describe('safeMin', () => {
   it('returns Infinity given no values', () => {

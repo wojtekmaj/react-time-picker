@@ -1,28 +1,21 @@
-import { getFormatter } from './dateFormatter.js';
+import { getFormatToParts } from './dateFormatter.js';
 
-const nines = ['9', '٩'];
-const ninesRegExp = new RegExp(`[${nines.join('')}]`);
-const amPmFormatter = getFormatter({ hour: 'numeric' });
+const amPmFormatter = getFormatToParts({ hour: 'numeric' });
+
+function getDayPeriod(locale: string | undefined, date: Date): string | undefined {
+  const dayPeriod = amPmFormatter(locale, date).find((part) => part.type === 'dayPeriod');
+
+  return dayPeriod?.value.trim();
+}
 
 export function getAmPmLabels(locale: string | undefined): [string, string] {
-  const amString = amPmFormatter(locale, new Date(2017, 0, 1, 9));
-  const pmString = amPmFormatter(locale, new Date(2017, 0, 1, 21));
+  const amLabel = getDayPeriod(locale, new Date(2017, 0, 1, 9));
+  const pmLabel = getDayPeriod(locale, new Date(2017, 0, 1, 21));
 
-  const [am1, am2] = amString.split(ninesRegExp) as [string, string];
-  const [pm1, pm2] = pmString.split(ninesRegExp) as [string, string];
-
-  if (pm2 !== undefined) {
-    // If pm2 is undefined, nine was not found in pmString - this locale is not using 12-hour time
-    if (am1 !== pm1) {
-      return [am1, pm1].map((el) => el.trim()) as [string, string];
-    }
-
-    if (am2 !== pm2) {
-      return [am2, pm2].map((el) => el.trim()) as [string, string];
-    }
+  if (amLabel && pmLabel && amLabel !== pmLabel) {
+    return [amLabel, pmLabel];
   }
 
-  // Fallback
   return ['AM', 'PM'];
 }
 

@@ -182,6 +182,19 @@ describe('TimeInput', () => {
     expect(customInputs.nth(2)).toHaveAttribute('name', 'second');
   });
 
+  itIfFullICU.each`
+    locale                  | amLabel
+    ${'hi-IN-u-nu-deva'}    | ${'am'}
+    ${'zh-TW-u-nu-hanidec'} | ${'上午'}
+  `('renders the localized AM/PM select for $locale', async ({ locale, amLabel }) => {
+    await render(<TimeInput {...defaultProps} locale={locale} value="09:13" />);
+
+    const amPm = page.getByRole('combobox', { name: 'amPm' });
+
+    expect(amPm).toHaveValue('am');
+    expect(amPm.getByRole('option', { name: amLabel, exact: true })).toHaveValue('am');
+  });
+
   it.todo('renders hour input without leading zero by default');
 
   it.todo('renders minute input with leading zero by default');

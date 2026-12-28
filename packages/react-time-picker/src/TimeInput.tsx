@@ -17,15 +17,16 @@ import MinuteInput from './TimeInput/MinuteInput.js';
 import NativeInput from './TimeInput/NativeInput.js';
 import SecondInput from './TimeInput/SecondInput.js';
 
-import { getFormatter, getNumberFormatter } from './shared/dateFormatter.js';
+import { getFormatToParts } from './shared/dateFormatter.js';
 import { convert12to24, convert24to12 } from './shared/dates.js';
-import { getAmPmLabels } from './shared/utils.js';
 
 import type { AmPmType, Detail, LooseValuePiece, Value } from './shared/types.js';
 
-const getFormatterOptionsCache: Record<string, Intl.DateTimeFormatOptions> = {};
-
-const allViews = ['hour', 'minute', 'second'] as const;
+const timeFormatters = {
+  hour: getFormatToParts({ hour: 'numeric' }),
+  minute: getFormatToParts({ hour: 'numeric', minute: 'numeric' }),
+  second: getFormatToParts({ hour: 'numeric', minute: 'numeric', second: 'numeric' }),
+};
 
 function isInternalInput(element: HTMLElement) {
   return element.dataset.input === 'true';
@@ -93,8 +94,6 @@ function renderCustomInputs(
     return arr;
   }, []);
 }
-
-const formatNumber = getNumberFormatter({ useGrouping: false });
 
 type TimeInputProps = {
   amPmAriaLabel?: string;
@@ -194,27 +193,6 @@ export default function TimeInput({
 
   const valueType = maxDetail;
 
-  const formatTime = (() => {
-    const level = allViews.indexOf(maxDetail);
-    const formatterOptions =
-      getFormatterOptionsCache[level] ||
-      (() => {
-        const options: Intl.DateTimeFormatOptions = { hour: 'numeric' };
-        if (level >= 1) {
-          options.minute = 'numeric';
-        }
-        if (level >= 2) {
-          options.second = 'numeric';
-        }
-
-        getFormatterOptionsCache[level] = options;
-
-        return options;
-      })();
-
-    return getFormatter(formatterOptions);
-  })();
-
   /**
    * Gets current value in a desired format.
    */
@@ -237,18 +215,25 @@ export default function TimeInput({
   const placeholder =
     format ||
     (() => {
-      const hour24 = 21;
-      const hour12 = 9;
-      const minute = 13;
-      const second = 14;
-      const date = new Date(2017, 0, 1, hour24, minute, second);
+      const timeParts = timeFormatters[maxDetail](locale, new Date(2017, 0, 1, 21, 13, 14));
+      const is12Hour = timeParts.some(({ type }) => type === 'dayPeriod');
 
-      return formatTime(locale, date)
-        .replace(formatNumber(locale, hour12), 'h')
-        .replace(formatNumber(locale, hour24), 'H')
-        .replace(formatNumber(locale, minute), 'mm')
-        .replace(formatNumber(locale, second), 'ss')
-        .replace(new RegExp(getAmPmLabels(locale).join('|')), 'a');
+      return timeParts
+        .map(({ type, value }) => {
+          switch (type) {
+            case 'hour':
+              return is12Hour ? 'h' : 'H';
+            case 'minute':
+              return 'mm';
+            case 'second':
+              return 'ss';
+            case 'dayPeriod':
+              return 'a';
+            default:
+              return value;
+          }
+        })
+        .join('');
     })();
 
   const divider = (() => {
