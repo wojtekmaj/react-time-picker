@@ -26,7 +26,8 @@ export default function NativeInput({
   const nativeValueParser = (() => {
     switch (valueType) {
       case 'hour':
-        return (receivedValue: string | Date) => `${getHours(receivedValue)}:00`;
+        return (receivedValue: string | Date) =>
+          `${getHours(receivedValue).toString().padStart(2, '0')}:00`;
       case 'minute':
         return getHoursMinutes;
       case 'second':
