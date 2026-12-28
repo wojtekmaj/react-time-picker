@@ -5,8 +5,8 @@ import Input from './Input.js';
 import { safeMax, safeMin } from '../shared/utils.js';
 
 type Hour24InputProps = {
-  maxTime?: string;
-  minTime?: string;
+  maxTime?: string | Date;
+  minTime?: string | Date;
   value?: string | null;
 } & Omit<React.ComponentProps<typeof Input>, 'max' | 'min' | 'name' | 'nameForClass'>;
 

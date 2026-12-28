@@ -3,8 +3,8 @@ import { getHours, getHoursMinutes, getHoursMinutesSeconds } from '@wojtekmaj/da
 type NativeInputProps = {
   ariaLabel?: string;
   disabled?: boolean;
-  maxTime?: string;
-  minTime?: string;
+  maxTime?: string | Date;
+  minTime?: string | Date;
   name?: string;
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   required?: boolean;
