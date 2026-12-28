@@ -43,13 +43,13 @@ describe('NativeInput', () => {
 
   it.each`
     valueType   | parsedValue
-    ${'second'} | ${'22:17:41'}
-    ${'minute'} | ${'22:17'}
-    ${'hour'}   | ${'22:00'}
+    ${'second'} | ${'09:17:41'}
+    ${'minute'} | ${'09:17'}
+    ${'hour'}   | ${'09:00'}
   `(
     'displays given value properly if valueType is $valueType',
     async ({ valueType, parsedValue }) => {
-      const value = '22:17:41';
+      const value = '09:17:41';
 
       const { container } = await render(
         <NativeInput {...defaultProps} value={value} valueType={valueType} />,
