@@ -159,6 +159,7 @@ export default function TimeInput({
   const secondInput = useRef<HTMLInputElement>(null);
   const wasClockOpen = useRef(isClockOpen);
   const lastPressedKey = useRef<KeyboardEvent['key'] | undefined>(undefined);
+  const hasPendingInternalChange = useRef(false);
   const previousValueProps = useRef(valueProps);
 
   const resetValue = useCallback(() => {
@@ -415,8 +416,23 @@ export default function TimeInput({
         break;
     }
 
-    onChangeExternal();
+    // Converting an invalid 12-hour value can make it look valid on the next render
+    if (!event.target.validity.valid) {
+      onChangeExternal();
+      return;
+    }
+
+    hasPendingInternalChange.current = true;
   }
+
+  useEffect(() => {
+    if (!hasPendingInternalChange.current) {
+      return;
+    }
+
+    hasPendingInternalChange.current = false;
+    onChangeExternal();
+  }, [amPm, hour, minute, second]);
 
   /**
    * Called when native date input is changed.
