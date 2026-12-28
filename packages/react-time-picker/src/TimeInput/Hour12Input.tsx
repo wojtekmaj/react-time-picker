@@ -11,6 +11,7 @@ type Hour12InputProps = {
   amPm: AmPmType | null;
   maxTime?: string;
   minTime?: string;
+  rawValue?: string | null;
   value?: string | null;
 } & Omit<React.ComponentProps<typeof Input>, 'max' | 'min' | 'name' | 'nameForClass'>;
 
@@ -18,6 +19,7 @@ export default function Hour12Input({
   amPm,
   maxTime,
   minTime,
+  rawValue,
   value,
   ...otherProps
 }: Hour12InputProps): React.ReactElement {
@@ -55,7 +57,7 @@ export default function Hour12Input({
       })(),
   );
 
-  const value12 = value ? convert24to12(value)[0].toString() : '';
+  const value12 = rawValue ?? (value ? convert24to12(value)[0].toString() : '');
 
   return (
     <Input

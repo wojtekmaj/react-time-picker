@@ -419,6 +419,75 @@ describe('TimeInput', () => {
     expect(minuteInput).toHaveFocus();
   });
 
+  it('accepts a leading zero in 12-hour format', async () => {
+    const onChange = vi.fn();
+
+    await render(<TimeInput {...defaultProps} locale="en-US" onChange={onChange} />);
+
+    const hourInput = page.getByRole('spinbutton', { name: 'hour' });
+    const minuteInput = page.getByRole('spinbutton', { name: 'minute' });
+
+    await userEvent.type(hourInput, '0');
+
+    expect(hourInput).toHaveValue(0);
+    expect(hourInput).toHaveFocus();
+    expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.type(hourInput, '1');
+
+    expect(hourInput).toHaveValue(1);
+    expect(minuteInput).toHaveFocus();
+
+    const amPmSelect = page.getByRole('combobox');
+
+    await userEvent.type(minuteInput, '05');
+    await userEvent.selectOptions(amPmSelect, 'pm');
+
+    expect(onChange).toHaveBeenCalledWith('13:05', false);
+  });
+
+  it('accepts a leading zero when editing an existing time', async () => {
+    const onChange = vi.fn();
+
+    await render(
+      <TimeInput {...defaultProps} locale="en-US" onChange={onChange} value="10:15:00" />,
+    );
+
+    const hourInput = page.getByRole('spinbutton', { name: 'hour' });
+
+    await userEvent.fill(hourInput, '');
+    await userEvent.type(hourInput, '0');
+
+    expect(hourInput).toHaveValue(0);
+    expect(hourInput).toHaveFocus();
+
+    await userEvent.type(hourInput, '8');
+
+    expect(onChange).toHaveBeenLastCalledWith('08:15', false);
+  });
+
+  it('restores the selected hour when reopening after a partial edit', async () => {
+    const props = { ...defaultProps, locale: 'en-US', value: '10:15' };
+
+    const { rerender } = await render(<TimeInput {...props} isClockOpen />);
+
+    const hourInput = page.getByRole('spinbutton', { name: 'hour' });
+
+    await userEvent.fill(hourInput, '0');
+    await rerender(<TimeInput {...props} isClockOpen={false} />);
+    await rerender(<TimeInput {...props} isClockOpen />);
+
+    expect(hourInput).toHaveValue(10);
+  });
+
+  it('displays midnight as 12 in 12-hour format', async () => {
+    await render(<TimeInput {...defaultProps} locale="en-US" value="00:15:00" />);
+
+    const hourInput = page.getByRole('spinbutton', { name: 'hour' });
+
+    expect(hourInput).toHaveValue(12);
+  });
+
   function triggerKeyDown(element: HTMLElement, { key }: { key: string }) {
     element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
   }
