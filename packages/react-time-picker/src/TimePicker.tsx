@@ -473,6 +473,15 @@ export default function TimePicker(props: TimePickerProps): React.ReactElement {
         'composedPath' in event ? event.composedPath()[0] : (event as Event).target
       ) as HTMLElement;
 
+      // WebKit can focus the enclosing dialog between mousedown and click on a widget
+      if (
+        event.type === 'focusin' &&
+        target?.matches('dialog, [role="dialog"], [role="alertdialog"]') &&
+        target.contains(wrapperEl)
+      ) {
+        return;
+      }
+
       if (target && wrapperEl && !wrapperEl.contains(target) && !clockWrapperEl?.contains(target)) {
         closeClock({ reason: 'outsideAction' });
       }

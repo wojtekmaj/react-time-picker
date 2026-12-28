@@ -520,6 +520,20 @@ describe('TimePicker', () => {
     expect(clock).toBeInTheDocument();
   });
 
+  it('keeps Clock open when the enclosing dialog receives focus', async () => {
+    await render(
+      <dialog open>
+        <TimePicker {...defaultProps} isOpen />
+      </dialog>,
+    );
+
+    await act(async () => {
+      triggerFocusInEvent(page.getByRole('dialog'));
+    });
+
+    expect(page.getByTestId('clock-button')).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('closes Clock component when focused outside', async () => {
     const { container } = await render(<TimePicker {...defaultProps} isOpen />);
 
