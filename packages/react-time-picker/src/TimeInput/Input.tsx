@@ -51,6 +51,7 @@ function updateInputWidthOnLoad(element: HTMLInputElement) {
   }
 
   window.addEventListener('load', onLoad);
+
   return () => window.removeEventListener('load', onLoad);
 }
 
@@ -76,6 +77,7 @@ function updateInputWidthOnFontLoad(element: HTMLInputElement) {
   }
 
   document.fonts.addEventListener('loadingdone', onLoadingDone);
+
   return () => document.fonts.removeEventListener('loadingdone', onLoadingDone);
 }
 
@@ -159,6 +161,7 @@ export default function Input({
     updateInputWidth(inputRef.current);
     const removeLoadListener = updateInputWidthOnLoad(inputRef.current);
     const removeFontListener = updateInputWidthOnFontLoad(inputRef.current);
+
     return () => {
       removeLoadListener?.();
       removeFontListener?.();

@@ -1,53 +1,44 @@
-import { createRef } from 'react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
+import { createRef } from 'react';
+import updateInputWidth from 'update-input-width';
 
 import Input from './Input.js';
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+vi.mock(import('update-input-width'), () => ({
+  default: vi.fn(),
+  getFontShorthand: () => '16px sans-serif',
+}));
 
-it('removes a pending window load listener on update and unmount', async () => {
-  vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
-  const add = vi.spyOn(window, 'addEventListener');
-  const remove = vi.spyOn(window, 'removeEventListener');
-  const inputRef = createRef<HTMLInputElement>();
-  const { rerender, unmount } = await render(
-    <Input inputRef={inputRef} max={59} min={0} name="minute" onChange={vi.fn()} value="1" />,
-  );
-  const firstHandler = add.mock.calls.find(([type]) => type === 'load')?.[1];
-  expect(firstHandler).toBeDefined();
+describe('Input', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
-  await rerender(
-    <Input inputRef={inputRef} max={59} min={0} name="minute" onChange={vi.fn()} value="12" />,
-  );
-  expect(remove).toHaveBeenCalledWith('load', firstHandler);
-  const loadCalls = add.mock.calls.filter(([type]) => type === 'load');
-  expect(loadCalls).toHaveLength(2);
+  it.each`
+    target            | event
+    ${window}         | ${'load'}
+    ${document.fonts} | ${'loadingdone'}
+  `('updates the width once on $event after the value changes', async ({ target, event }) => {
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
+    vi.spyOn(document.fonts, 'check').mockReturnValue(false);
 
-  await unmount();
-  expect(remove).toHaveBeenCalledWith('load', loadCalls[1]?.[1]);
-});
+    const inputRef = createRef<HTMLInputElement>();
+    const props = { inputRef, max: 59, min: 0, name: 'minute', onChange: vi.fn() };
 
-it('removes a pending font listener on update and unmount', async () => {
-  vi.spyOn(document.fonts, 'check').mockReturnValue(false);
-  const add = vi.spyOn(document.fonts, 'addEventListener');
-  const remove = vi.spyOn(document.fonts, 'removeEventListener');
-  const inputRef = createRef<HTMLInputElement>();
-  const { rerender, unmount } = await render(
-    <Input inputRef={inputRef} max={59} min={0} name="minute" onChange={vi.fn()} value="1" />,
-  );
-  const firstHandler = add.mock.calls.find(([type]) => type === 'loadingdone')?.[1];
-  expect(firstHandler).toBeDefined();
+    const { rerender, unmount } = await render(<Input {...props} value="1" />);
 
-  await rerender(
-    <Input inputRef={inputRef} max={59} min={0} name="minute" onChange={vi.fn()} value="12" />,
-  );
-  expect(remove).toHaveBeenCalledWith('loadingdone', firstHandler);
-  const fontCalls = add.mock.calls.filter(([type]) => type === 'loadingdone');
-  expect(fontCalls).toHaveLength(2);
+    await rerender(<Input {...props} value="12" />);
 
-  await unmount();
-  expect(remove).toHaveBeenCalledWith('loadingdone', fontCalls[1]?.[1]);
+    vi.mocked(updateInputWidth).mockClear();
+    target.dispatchEvent(new Event(event));
+
+    expect(updateInputWidth).toHaveBeenCalledExactlyOnceWith(inputRef.current);
+
+    await unmount();
+
+    target.dispatchEvent(new Event(event));
+
+    expect(updateInputWidth).toHaveBeenCalledTimes(1);
+  });
 });
