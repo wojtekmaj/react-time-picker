@@ -369,7 +369,7 @@ export default function TimePicker(props: TimePickerProps): React.ReactElement {
   } = props;
 
   const [isOpenState, setIsOpen] = useState<boolean | null>(isOpenProps);
-  const isOpen = disabled ? null : isOpenState;
+  const isOpen = disabled || disableClock ? null : isOpenState;
   const wrapper = useRef<HTMLDivElement>(null);
   const clockWrapper = useRef<HTMLDivElement>(null);
 
@@ -434,6 +434,7 @@ export default function TimePicker(props: TimePickerProps): React.ReactElement {
     if (
       // Internet Explorer still fires onFocus on disabled elements
       disabled ||
+      disableClock ||
       isOpen ||
       !openClockOnFocus ||
       event.target.dataset.select === 'true'
@@ -577,7 +578,7 @@ export default function TimePicker(props: TimePickerProps): React.ReactElement {
   }
 
   function renderClock() {
-    if (isOpen === null || disableClock) {
+    if (isOpen === null) {
       return null;
     }
 

@@ -320,6 +320,26 @@ describe('TimePicker', () => {
     expect(clock).toBeInTheDocument();
   });
 
+  it('does not open a disabled clock when the input gains focus', async () => {
+    const onClockOpen = vi.fn();
+
+    await render(<TimePicker {...defaultProps} disableClock onClockOpen={onClockOpen} />);
+
+    await userEvent.click(page.getByRole('spinbutton', { name: 'hour' }));
+
+    expect(onClockOpen).not.toHaveBeenCalled();
+  });
+
+  it('does not consume Escape when disableClock hides an open clock', async () => {
+    await render(<TimePicker {...defaultProps} disableClock isOpen />);
+
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+
+    document.body.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it('does not render Clock component when given disableClock & isOpen flags', async () => {
     const { container } = await render(<TimePicker {...defaultProps} disableClock isOpen />);
 
