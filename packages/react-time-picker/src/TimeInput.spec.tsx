@@ -516,6 +516,34 @@ describe('TimeInput', () => {
     expect(onChange).toHaveBeenCalledWith('20:17:03', false);
   });
 
+  it('checks the minute against the updated hour before reporting a change', async () => {
+    const onChange = vi.fn();
+    const onInvalidChange = vi.fn();
+
+    await render(
+      <TimeInput
+        {...defaultProps}
+        locale="en-GB"
+        minTime="12:30"
+        onChange={onChange}
+        onInvalidChange={onInvalidChange}
+        value="13:15"
+      />,
+    );
+
+    const hourInput = page.getByRole('spinbutton', { name: 'hour' });
+    const minuteInput = page.getByRole('spinbutton', { name: 'minute' });
+
+    await userEvent.fill(hourInput, '12');
+
+    expect(onInvalidChange).toHaveBeenCalledOnce();
+    expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.fill(minuteInput, '45');
+
+    expect(onChange).toHaveBeenCalledWith('12:45', false);
+  });
+
   it('triggers onChange correctly when cleared custom inputs', async () => {
     const onChange = vi.fn();
     const date = '22:17:03';
