@@ -477,6 +477,18 @@ describe('TimeInput', () => {
     expect(hourInput).toHaveFocus();
   });
 
+  it('reports the hour when the 24-hour input is the only field', async () => {
+    const onChange = vi.fn();
+
+    await render(<TimeInput {...defaultProps} format="HH" maxDetail="hour" onChange={onChange} />);
+
+    const hourInput = page.getByRole('spinbutton', { name: 'hour' });
+
+    await userEvent.fill(hourInput, '14');
+
+    expect(onChange).toHaveBeenCalledWith('14:00', false);
+  });
+
   it('triggers onChange correctly when changed custom input', async () => {
     const onChange = vi.fn();
     const date = '22:17:03';
