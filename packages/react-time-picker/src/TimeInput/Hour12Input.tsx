@@ -9,8 +9,8 @@ import type { AmPmType } from '../shared/types.js';
 
 type Hour12InputProps = {
   amPm: AmPmType | null;
-  maxTime?: string;
-  minTime?: string;
+  maxTime?: string | Date;
+  minTime?: string | Date;
   value?: string | null;
 } & Omit<React.ComponentProps<typeof Input>, 'max' | 'min' | 'name' | 'nameForClass'>;
 

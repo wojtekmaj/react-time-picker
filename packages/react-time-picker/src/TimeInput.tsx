@@ -110,8 +110,8 @@ type TimeInputProps = {
   isClockOpen?: boolean | null;
   locale?: string;
   maxDetail?: Detail;
-  maxTime?: string;
-  minTime?: string;
+  maxTime?: string | Date;
+  minTime?: string | Date;
   minuteAriaLabel?: string;
   minutePlaceholder?: string;
   name?: string;

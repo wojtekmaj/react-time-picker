@@ -11,8 +11,8 @@ type AmPmProps = {
   disabled?: boolean;
   inputRef?: React.RefObject<HTMLSelectElement | null>;
   locale?: string;
-  maxTime?: string;
-  minTime?: string;
+  maxTime?: string | Date;
+  minTime?: string | Date;
   onChange?: (event: React.ChangeEvent<HTMLSelectElement> & { target: HTMLSelectElement }) => void;
   onKeyDown?: (
     event: React.KeyboardEvent<HTMLSelectElement> & { target: HTMLSelectElement },

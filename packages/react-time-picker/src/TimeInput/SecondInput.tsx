@@ -6,8 +6,8 @@ import { safeMin, safeMax } from '../shared/utils.js';
 
 type SecondInputProps = {
   hour?: string | null;
-  maxTime?: string;
-  minTime?: string;
+  maxTime?: string | Date;
+  minTime?: string | Date;
   minute?: string | null;
   showLeadingZeros?: boolean;
 } & Omit<React.ComponentProps<typeof Input>, 'max' | 'min' | 'name'>;
