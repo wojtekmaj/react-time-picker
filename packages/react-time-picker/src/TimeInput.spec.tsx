@@ -131,6 +131,29 @@ describe('TimeInput', () => {
     expect(customInputs.nth(2)).toHaveAttribute('value', '');
   });
 
+  it('preserves an unfinished edit when the clock opens', async () => {
+    const value = '13:15';
+
+    const { rerender } = await render(
+      <TimeInput
+        {...defaultProps}
+        minTime="12:30"
+        locale="en-GB"
+        isClockOpen={false}
+        value={value}
+      />,
+    );
+
+    const hourInput = page.getByRole('spinbutton', { name: 'hour' });
+
+    await userEvent.fill(hourInput, '12');
+    await rerender(
+      <TimeInput {...defaultProps} minTime="12:30" locale="en-GB" isClockOpen value={value} />,
+    );
+
+    expect(hourInput).toHaveValue(12);
+  });
+
   it('does not clear partial value when reopened with updated min/max props', async () => {
     const { rerender } = await render(
       <TimeInput

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getHours,
   getHoursMinutes,
@@ -131,7 +131,7 @@ export default function TimeInput({
   format,
   hourAriaLabel,
   hourPlaceholder,
-  isClockOpen: isClockOpenProps = null,
+  isClockOpen = null,
   locale,
   maxDetail = 'minute',
   maxTime,
@@ -157,15 +157,11 @@ export default function TimeInput({
   const hour24Input = useRef<HTMLInputElement>(null);
   const minuteInput = useRef<HTMLInputElement>(null);
   const secondInput = useRef<HTMLInputElement>(null);
-  const [isClockOpen, setIsClockOpen] = useState(isClockOpenProps);
+  const wasClockOpen = useRef(isClockOpen);
   const lastPressedKey = useRef<KeyboardEvent['key'] | undefined>(undefined);
   const previousValueProps = useRef(valueProps);
 
-  useEffect(() => {
-    setIsClockOpen(isClockOpenProps);
-  }, [isClockOpenProps]);
-
-  useEffect(() => {
+  const resetValue = useCallback(() => {
     const nextValue = valueProps;
 
     if (nextValue) {
@@ -183,14 +179,17 @@ export default function TimeInput({
     }
 
     previousValueProps.current = valueProps;
-  }, [
-    valueProps,
-    minTime,
-    maxTime,
-    maxDetail,
-    // Toggling clock visibility resets values
-    isClockOpen,
-  ]);
+  }, [valueProps, minTime, maxTime, maxDetail]);
+
+  useEffect(resetValue, [resetValue]);
+
+  useEffect(() => {
+    if (wasClockOpen.current && !isClockOpen) {
+      resetValue();
+    }
+
+    wasClockOpen.current = isClockOpen;
+  }, [isClockOpen, resetValue]);
 
   const valueType = maxDetail;
 
